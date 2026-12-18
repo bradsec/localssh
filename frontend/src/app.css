@@ -1,0 +1,3117 @@
+/* Tokens follow DESIGN.md at the repository root. Components read only the
+   semantic roles below, so a palette change happens here and nowhere else. */
+:root {
+  color-scheme: light dark;
+  --canvas: #f1f5f2;
+  --surface: #ffffff;
+  --surface-subtle: #e4ece7;
+  --text: #15221b;
+  --text-muted: #475d51;
+  --border: #cddbd2;
+  --border-control: #697e71;
+  --accent: #08643b;
+  --accent-hover: #054b2d;
+  --accent-text: #ffffff;
+  --danger: #a53636;
+  --danger-hover: #862b2b;
+  --danger-text: #ffffff;
+  --danger-surface: #fff1f0;
+  --danger-border: #d99a96;
+  --strength-weak: #b83b3b;
+  --strength-fair: #c58a16;
+  --strength-good: #73952f;
+  --strength-strong: #31834b;
+  --focus: var(--accent);
+  --selection: color-mix(in srgb, var(--accent) 22%, transparent);
+  --backdrop: rgb(9 20 13 / 0.56);
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.16);
+  /* The terminal's own background stands in until a theme is applied, tuned to
+     the Tokyo Night default so the first paint does not flash. */
+  --terminal-shell: #1a1b26;
+
+  --font-sans:
+    "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", "Cascadia Mono", "Liberation Mono", monospace;
+  --text-title: 1.5rem;
+  --leading-title: 1.875rem;
+  --text-section: 1.125rem;
+  --leading-section: 1.5rem;
+  --text-body: 0.875rem;
+  --leading-body: 1.25rem;
+  --text-secondary: 0.8125rem;
+  --leading-secondary: 1.125rem;
+  --text-meta: 0.75rem;
+  --leading-meta: 1rem;
+  /* 16px is a hard floor, not a style choice: iOS Safari zooms the page when a
+     focused field is smaller, and never zooms back out. */
+  --text-input: max(16px, 1rem);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-control: 6px;
+  --radius-panel: 8px;
+  --target: 44px;
+  --duration-feedback: 120ms;
+
+  font-family: var(--font-sans);
+  font-size: 100%;
+  color: var(--text);
+  background: var(--canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0c100e;
+    --surface: #141a17;
+    --surface-subtle: #202a24;
+    --text: #e6f2e9;
+    --text-muted: #a3b8aa;
+    --border: #324239;
+    --border-control: #788e7e;
+    --accent: #75ed99;
+    --accent-hover: #a0f7b7;
+    --accent-text: #0c100e;
+    --danger: #f09994;
+    --danger-hover: #f5b5b1;
+    --danger-text: #2a1414;
+    --danger-surface: #342222;
+    --danger-border: #8a5452;
+    --strength-weak: #e06f68;
+    --strength-fair: #e5ae45;
+    --strength-good: #a4c75c;
+    --strength-strong: #65bd7b;
+    --selection: color-mix(in srgb, var(--accent) 30%, transparent);
+    --backdrop: rgb(2 7 4 / 0.68);
+    --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.4);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
+  margin: 0;
+  /* Safari on a phone inflates text on its own judgement. The terminal measures
+     a character to build its cell grid, so any inflation it did not ask for puts
+     glyphs and cells at different sizes and the row spacing goes visibly wrong. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--canvas);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  /* A rubber-band drag at the end of the page moves the visual viewport, which
+     the session shell is pinned to, so the whole shell jitters under the touch
+     that was meant for the terminal's own scrollback. */
+  overscroll-behavior: none;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  caret-color: var(--accent);
+}
+
+button,
+summary,
+input,
+select {
+  min-height: var(--target);
+}
+
+button {
+  white-space: nowrap;
+}
+
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--text);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin-bottom: 0;
+  font-size: var(--text-section);
+  line-height: var(--leading-section);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.icon {
+  flex: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Shell */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--canvas);
+}
+
+.app-shell--connect {
+  height: auto;
+  overflow: visible;
+}
+
+body:has(.app-shell--connect) {
+  overflow-y: auto;
+}
+
+/* Only a running session follows the visual viewport (--app-height and
+   --app-viewport-offset, published by App.tsx). The terminal then refits into
+   the space the on-screen keyboard leaves, and because it fills the shell its
+   cursor row stays above the keyboard.
+
+   Fixed to the offset rather than laid out from the top of the page, because
+   Safari pans the page to lift a focused field clear of the keyboard: a shell
+   shorter than the layout viewport gives it empty canvas to pan into, which
+   shows as a band of bare canvas between the terminal and the keyboard. Pinning
+   the shell to the visual viewport takes that pan back, and with nothing left in
+   the page flow there is no longer anything to pan.
+
+   The connect form keeps the full layout viewport on purpose: there the pan is
+   what lifts the field being filled in above the keyboard. */
+.app-shell--session {
+  position: fixed;
+  top: var(--app-viewport-offset, 0px);
+  left: 0;
+  height: var(--app-height, 100dvh);
+  min-height: 0;
+}
+
+/* Toolbar */
+
+.app-toolbar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(var(--space-4), env(safe-area-inset-right)) 0
+    max(var(--space-4), env(safe-area-inset-left));
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.toolbar-brand {
+  color: var(--accent);
+  flex: none;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+/* The active target is the fixed point of a session: status in words, then
+   the user@host:port the keystrokes are going to. */
+.session-identity {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.app-shell--session .session-identity {
+  align-self: stretch;
+  align-items: center;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--border);
+}
+
+.connection-status {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  font-weight: 500;
+  line-height: var(--leading-secondary);
+}
+
+.active-target {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: var(--text-secondary);
+  line-height: var(--leading-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolbar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+/* Every toolbar control shares one definition so the menus cannot drift apart
+   in size, weight, or colour. */
+.toolbar-button,
+.about summary,
+.clipboard-menu summary {
+  display: inline-flex;
+  gap: 6px;
+  min-height: var(--target);
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  background: transparent;
+  font-size: var(--text-body);
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-feedback) ease-out,
+    border-color var(--duration-feedback) ease-out,
+    color var(--duration-feedback) ease-out;
+}
+
+.about summary::-webkit-details-marker,
+.clipboard-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) {
+  .toolbar-button:hover,
+  .about summary:hover,
+  .clipboard-menu summary:hover {
+    color: var(--text);
+    background: var(--surface-subtle);
+  }
+}
+
+/* Open and pressed controls change shape as well as colour. */
+.toolbar-button[aria-pressed="true"],
+.toolbar-button[aria-expanded="true"],
+.about[open] > summary,
+.clipboard-menu[open] > summary {
+  border-color: var(--border-control);
+  color: var(--text);
+  background: var(--surface-subtle);
+}
+
+/* Session actions on a narrow screen */
+
+.actions-menu {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+
+.actions-menu__panel {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  display: grid;
+  gap: 2px;
+  width: min(320px, calc(100vw - 16px));
+  max-height: calc(var(--app-height, 100dvh) - 64px - env(safe-area-inset-top));
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.actions-menu__panel .toolbar-button,
+.actions-menu__panel summary {
+  width: 100%;
+  justify-content: flex-start;
+  color: var(--text);
+}
+
+/* Inside the menu the controls' own panels open in place, as sections of the
+   menu, rather than as a second floating layer. */
+.actions-menu__panel .about__panel,
+.actions-menu__panel .clipboard-menu__panel {
+  position: static;
+  width: auto;
+  margin: var(--space-1) 0 var(--space-2);
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+/* Tabs */
+
+.terminal-tabs {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  min-height: 48px;
+  padding: 0 max(var(--space-2), env(safe-area-inset-right)) 0
+    max(var(--space-2), env(safe-area-inset-left));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  scrollbar-width: thin;
+}
+
+.terminal-tabs__item {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  border-right: 1px solid var(--border);
+}
+
+/* The active session is marked by an underline and weight, not colour alone. */
+.terminal-tabs__item:has([aria-selected="true"]) {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.terminal-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: var(--target);
+  min-height: var(--target);
+  border: 0;
+  color: var(--text-muted);
+  background: transparent;
+  font-size: var(--text-body);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-feedback) ease-out,
+    color var(--duration-feedback) ease-out;
+}
+
+.terminal-tabs [role="tab"] {
+  align-self: center;
+  max-width: 280px;
+  line-height: var(--target);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  white-space: nowrap;
+}
+
+.terminal-tabs__host {
+  min-width: 0;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.terminal-tabs__target,
+.terminal-tabs__phone-state,
+.terminal-tabs__heading {
+  display: none;
+}
+
+/* A dropped session keeps a shape and a word, so it reads as lost while unselected. */
+.terminal-tabs__state {
+  flex: none;
+  font-size: var(--text-meta);
+  font-weight: 400;
+}
+
+.terminal-tabs [aria-selected="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.terminal-tabs__item [aria-label^="Close"] {
+  justify-content: center;
+}
+
+.terminal-tabs .terminal-tabs__new {
+  flex: none;
+  padding: 0 var(--space-3);
+  color: var(--accent);
+}
+
+.terminal-tabs .terminal-tabs__new:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.64;
+}
+
+@media (hover: hover) {
+  .terminal-tabs button:hover:not(:disabled) {
+    color: var(--text);
+    background: var(--surface-subtle);
+  }
+}
+
+/* Workspace and terminal */
+
+.workspace {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.app-shell--connect .workspace {
+  display: block;
+  overflow: visible;
+  padding: var(--space-5) max(var(--space-5), env(safe-area-inset-right))
+    calc(var(--space-6) + env(safe-area-inset-bottom))
+    max(var(--space-5), env(safe-area-inset-left));
+}
+
+.terminal-empty {
+  max-width: 1120px;
+  margin: 0 auto var(--space-4);
+  color: var(--text-muted);
+}
+
+.terminal-frame[hidden] {
+  display: none;
+}
+
+.terminal-frame {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--terminal-shell);
+}
+
+.terminal-frame__viewport {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-2) var(--space-3) max(var(--space-2), env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+/* Terminal.tsx owns touch movement so Safari does not cancel the pointer
+   stream as a page pan. It preserves one- and two-finger scrollback itself and keeps pinch zoom from
+   hiding the prompt; font size belongs to Settings. */
+.terminal-host {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Touch devices select and edit through one mirror of the visible xterm rows. */
+/* The layers below stack inside the terminal, so panels drawn over it (Files,
+   menus) stay above them and keep receiving taps. */
+.terminal-host--touch {
+  isolation: isolate;
+}
+
+.terminal-host--touch .terminal-touch-text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  /* iOS Safari zooms to 16 / font-size when an editable under 16px takes focus,
+     and the zoom outlasts the tap. The rows inside carry the terminal's size. */
+  font-size: 16px;
+  font-kerning: none;
+  white-space: pre;
+  pointer-events: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  overflow: visible;
+  outline: none;
+}
+
+.terminal-host--touch .xterm-helper-textarea {
+  pointer-events: none;
+}
+
+/* xterm may set the contrast-adjusted foreground inline on inverse cells. */
+.terminal-host .xterm-rows [data-paste-echo]:not(.xterm-decoration-top) {
+  color: inherit !important;
+  background-color: transparent !important;
+}
+
+.terminal-host--touch .terminal-touch-text ::selection {
+  background: rgba(130, 165, 240, 0.55) !important;
+}
+
+/* Only the browser's selection highlight shows; the live rows stay visible beneath. */
+.terminal-host--touch .terminal-touch-text,
+.terminal-host--touch .terminal-touch-text * {
+  color: transparent !important;
+  background: transparent !important;
+  text-decoration: none !important;
+  animation: none !important;
+}
+
+.terminal-touch-text span {
+  display: inline-block;
+  height: 100%;
+  vertical-align: top;
+}
+
+.terminal-touch-text .xterm-bold {
+  font-weight: bold;
+}
+
+/* A row ends with its text, so a tap past the end lands on the editing host.
+   The inline width xterm gives a row would otherwise cover the whole line. */
+.terminal-host--touch .terminal-touch-rows > div {
+  width: fit-content !important;
+}
+
+/* xterm's invisible accessibility rows stay outside the selectable text view. */
+.terminal-host .xterm-accessibility-tree {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* xterm's desktop input stays at least 16px to avoid mobile browser zoom if
+   the textarea gains focus outside the touch editing host. */
+.terminal-host .xterm-helper-textarea {
+  font-size: 16px;
+}
+
+.terminal-host .xterm-viewport {
+  background-color: var(--terminal-background, var(--terminal-shell)) !important;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* xterm reduces a long scrollback buffer to a short thumb. Keep that thumb
+   clear of the frame edge and visible against every selectable terminal theme,
+   especially when a shorter browser window leaves little track to work with. */
+.terminal-host .xterm-scrollable-element > .scrollbar.vertical {
+  right: 2px !important;
+}
+
+.terminal-host .xterm-scrollable-element > .scrollbar.vertical > .slider {
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--terminal-scrollbar, currentColor) 58%,
+    transparent
+  ) !important;
+}
+
+.terminal-host .xterm-scrollable-element > .scrollbar.vertical > .slider:hover {
+  background: color-mix(
+    in srgb,
+    var(--terminal-scrollbar, currentColor) 78%,
+    transparent
+  ) !important;
+}
+
+.terminal-host .xterm-scrollable-element > .scrollbar.vertical > .slider.active {
+  background: var(--terminal-scrollbar, currentColor) !important;
+}
+
+/* Files */
+
+.terminal-frame--files {
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+
+.terminal-frame--files-expanded {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.terminal-frame--files-expanded .terminal-frame__viewport {
+  display: none;
+}
+
+/* Files is a compact explorer: on a fine pointer rows and panel controls are
+   32px, which keeps a long folder scannable beside the terminal and stays above
+   the 24px WCAG 2.5.8 minimum. A coarse pointer keeps the 44px target. The row
+   height itself comes from FilePanel as --file-row, because the list
+   virtualization needs the same number. */
+.file-panel {
+  --file-control: 32px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3) max(var(--space-3), env(safe-area-inset-right))
+    max(var(--space-3), env(safe-area-inset-bottom)) var(--space-3);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface);
+}
+
+@media (pointer: coarse) {
+  .file-panel {
+    --file-control: var(--target);
+  }
+}
+
+.file-panel__breadcrumbs,
+.file-panel__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.file-panel__breadcrumbs {
+  font-family: var(--mono);
+  font-size: var(--text-secondary);
+}
+.file-panel__breadcrumbs button {
+  border: 0;
+  padding: 0 var(--space-1);
+  color: var(--accent);
+}
+.file-panel__breadcrumbs details {
+  position: relative;
+}
+.file-panel__breadcrumbs summary {
+  display: grid;
+  place-items: center;
+  min-width: var(--file-control);
+  min-height: var(--file-control);
+  cursor: pointer;
+}
+.file-panel__breadcrumbs details > div {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  min-width: 180px;
+  padding: var(--space-2);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+.file-panel__toolbar button,
+.file-panel__upload {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.file-panel__toolbar svg {
+  width: 16px;
+  height: 16px;
+}
+.file-panel__upload {
+  position: relative;
+  min-height: var(--file-control);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  cursor: pointer;
+}
+.file-panel__upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-panel__filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.file-panel__filter label {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 28rem;
+}
+.file-panel__filter svg {
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.file-panel__filter input {
+  width: 100%;
+  min-height: var(--file-control);
+  padding: 0 var(--space-2) 0 var(--space-6);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--surface);
+  font-size: var(--text-input);
+}
+.file-panel__filter input:hover {
+  border-color: var(--text-muted);
+}
+.file-panel__filter input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.file-panel .file-panel__filter p {
+  flex: none;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The grid keeps its header and lets only the body scroll, inside the panel.
+   Only the rows near the scroll position exist in the DOM; they are placed
+   absolutely at index x row height, which is what gives the body its full
+   scroll height. */
+.file-panel__table {
+  --file-columns: minmax(0, 1fr) 76px;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--file-row) * 4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: var(--text-secondary);
+}
+.file-panel--expanded .file-panel__table {
+  --file-columns: minmax(0, 4fr) minmax(0, 1.5fr) minmax(0, 2.5fr) minmax(0, 2fr);
+}
+.file-panel__table thead,
+.file-panel__table tbody {
+  display: block;
+  scrollbar-gutter: stable;
+}
+.file-panel__table thead {
+  flex: none;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+.file-panel__table tbody {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.file-panel__table tr {
+  display: grid;
+  grid-template-columns: var(--file-columns);
+  align-items: center;
+}
+.file-panel__table tbody tr {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-bottom: 1px solid var(--border);
+}
+.file-panel__table th,
+.file-panel__table td {
+  display: block;
+  min-width: 0;
+  text-align: left;
+}
+.file-panel__table th button {
+  width: 100%;
+  min-height: var(--file-control);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+.file-panel:not(.file-panel--expanded) .file-panel__table th:nth-child(n + 3),
+.file-panel:not(.file-panel--expanded) .file-panel__table td:nth-child(n + 3) {
+  display: none;
+}
+.file-panel__table td {
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-panel__table td:first-child {
+  padding-right: 0;
+}
+.file-panel__table td:nth-child(2) {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.file-panel__table td:focus {
+  outline: none;
+}
+@media (hover: hover) {
+  .file-panel__table tbody tr:hover {
+    background: color-mix(in srgb, var(--surface-subtle) 60%, transparent);
+  }
+}
+.file-panel__table tr[aria-selected="true"] {
+  background: var(--surface-subtle);
+}
+.file-panel__table tr:has(> td:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.file-panel__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.file-panel__name svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+.file-panel__name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.file-panel .file-panel__download {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--file-row);
+  min-height: 0;
+  height: calc(var(--file-row) - 1px);
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  visibility: hidden;
+}
+.file-panel__table tr:hover .file-panel__download,
+.file-panel__table tr:focus-within .file-panel__download,
+.file-panel__table tr[aria-selected="true"] .file-panel__download {
+  visibility: visible;
+}
+.file-panel__skeleton {
+  display: grid;
+  gap: var(--space-1);
+}
+.file-panel__skeleton div {
+  height: var(--file-row);
+  background: var(--surface-subtle);
+  border-radius: var(--radius-control);
+}
+.file-panel__drop {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--accent);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+@media (hover: none) {
+  .file-panel .file-panel__download {
+    visibility: visible;
+  }
+}
+@media (max-width: 719px) {
+  .file-panel .file-panel__download {
+    visibility: visible;
+  }
+  .file-panel--expanded .file-panel__table {
+    --file-columns: minmax(0, 1fr) 72px;
+  }
+  .file-panel__table th:nth-child(n + 3),
+  .file-panel__table td:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+.file-panel > * {
+  flex: none;
+  margin: 0;
+}
+
+/* The list takes the height the fixed chrome leaves. */
+.file-panel > .file-panel__table {
+  flex: 1 1 auto;
+}
+
+.file-panel__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.file-panel__header h2 {
+  margin: 0 auto 0 0;
+  font-size: var(--text-section);
+  line-height: 24px;
+}
+
+.file-panel button {
+  min-height: var(--file-control);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--surface);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--duration-feedback) ease-out;
+}
+
+@media (hover: hover) {
+  .file-panel button:hover:not(:disabled) {
+    background: var(--surface-subtle);
+  }
+}
+
+/* Replacing a remote file is the one destructive decision in Files. */
+.file-panel .file-panel__danger {
+  border-color: var(--danger);
+  color: var(--danger-text);
+  background: var(--danger);
+}
+
+@media (hover: hover) {
+  .file-panel .file-panel__danger:hover:not(:disabled) {
+    border-color: var(--danger-hover);
+    background: var(--danger-hover);
+  }
+}
+
+.file-panel button:disabled {
+  border-color: var(--border);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.file-panel form > label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 500;
+}
+
+.file-panel__path {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.file-panel__path input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: var(--text-input);
+}
+
+.file-panel > p {
+  color: var(--text-muted);
+}
+
+/* A transfer reads as one status row: what, how far, and the way to stop it. */
+.file-panel > p[role="status"]:has(button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--surface-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.file-panel__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-panel);
+  background: var(--surface-subtle);
+}
+
+.file-panel__confirm p {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+/* Under 920px the terminal cannot keep its 560px beside a 360px pane, so Files
+   takes the terminal's place until it is closed. */
+@media (max-width: 919px) {
+  .terminal-frame--files {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .terminal-frame--files .terminal-frame__viewport,
+  .terminal-frame--files .file-panel {
+    grid-area: 1 / 1;
+  }
+
+  .terminal-frame--files .file-panel {
+    z-index: 1;
+    padding-left: max(var(--space-4), env(safe-area-inset-left));
+    border-left: 0;
+  }
+}
+
+/* The keys an on-screen keyboard has none of, as a strip along the bottom of the
+   shell and so directly above the keyboard. Keyboard sits fixed first, and every
+   other key is in a row that slides sideways under the finger, with an edge fade
+   where keys continue off screen. KeyBar keeps a drag from pressing a key. */
+.key-bar {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 6px max(var(--space-2), env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom))
+    max(var(--space-2), env(safe-area-inset-left));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The 5px padding keeps a key's 3px focus outline, 2px out, inside the scroll
+   box; the bar's 6px block padding takes up the negative margin. pan-x hands
+   sideways drags to the row and keeps vertical ones from moving the page, while
+   pinch-zoom keeps a pinch able to undo a zoom. No scroll snap: free momentum
+   matches Help topics. */
+.key-bar__keys {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 4px;
+  margin-block: -5px;
+  padding: 5px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-padding-inline: 40px;
+  touch-action: pan-x pinch-zoom;
+}
+
+.key-bar__keys::-webkit-scrollbar {
+  display: none;
+}
+
+/* The fades are the Help topics cue for a row that continues off screen: 40px on
+   the right while keys lie that way, 24px on the left once the row has moved. */
+.key-bar__keys[data-more-after] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+
+.key-bar__keys[data-more-before] {
+  mask-image: linear-gradient(to right, transparent, #000 24px);
+}
+
+.key-bar__keys[data-more-before][data-more-after] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 40px),
+    transparent
+  );
+}
+
+.key-bar__empty {
+  align-self: center;
+  margin: 0;
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+}
+
+.key-bar__key {
+  flex: none;
+  width: var(--target);
+  min-width: var(--target);
+  padding: 0 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--surface-subtle);
+  font-family: var(--mono);
+  font-size: var(--text-secondary);
+  line-height: 1;
+}
+
+/* The keyboard toggle acts on the page rather than sending anything to the
+   host, so it is given a gap and a firmer edge to keep it out of the run of
+   keys beside it. */
+.key-bar__key--keyboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9px;
+  border-color: var(--border-control);
+  background: var(--surface);
+}
+
+.key-bar__key--keyboard[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.key-bar__keyboard-dismiss-cue {
+  margin-top: -2px;
+}
+
+.key-bar__key--glyph {
+  font-size: 1rem;
+}
+
+.key-bar__key:active {
+  background: var(--border);
+}
+
+/* An armed modifier and a held one have to be told apart at a glance, since one
+   survives the next key press and the other does not. */
+.key-bar__key--once {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.key-bar__key--locked {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.app-toolbar--combined {
+  gap: 4px;
+  min-height: calc(57px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(var(--space-2), env(safe-area-inset-right)) 0
+    max(var(--space-2), env(safe-area-inset-left));
+}
+
+.app-shell--session .app-toolbar--combined {
+  min-height: calc(57px + env(safe-area-inset-top));
+  max-height: none;
+}
+
+.app-toolbar--combined .toolbar-brand {
+  display: none;
+}
+
+.app-shell--session .app-toolbar--combined .session-identity--switcher {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-1);
+  flex: 0 1 35%;
+  width: 35%;
+  max-width: 35%;
+  min-width: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-toolbar--combined .session-identity--switcher .connection-status,
+.app-toolbar--combined .session-identity--switcher .active-target {
+  grid-column: 1;
+}
+
+.app-toolbar--combined .session-identity--switcher > svg {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.app-toolbar--combined .active-target--middle {
+  display: flex;
+  max-height: 1.2em;
+}
+
+.active-target--middle span {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.active-target--middle span:last-child {
+  direction: rtl;
+  text-align: left;
+}
+
+.app-toolbar--combined .key-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+}
+
+.app-toolbar--combined .actions-menu {
+  margin-left: 0;
+}
+
+.app-shell--session:has(.app-toolbar--combined) .terminal-tabs--switcher {
+  position: absolute;
+  z-index: 5;
+  top: calc(57px + env(safe-area-inset-top));
+  right: max(var(--space-2), env(safe-area-inset-right));
+  left: max(var(--space-2), env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--app-height, 100dvh) - 57px - env(safe-area-inset-top));
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+.app-shell--session:has(.app-toolbar--combined) .terminal-tabs--switcher .terminal-tabs__heading {
+  display: flex;
+  justify-content: space-between;
+}
+
+.app-shell--session:has(.app-toolbar--combined) .terminal-tabs--switcher [role="tab"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  white-space: normal;
+}
+
+/* Connect */
+
+.connect-panel {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-5);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.connect-panel__main,
+.saved-hosts {
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.connect-panel__main {
+  display: grid;
+  grid-column: span 7;
+  gap: var(--space-5);
+}
+
+.saved-hosts {
+  display: flex;
+  grid-column: span 5;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.connect-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: var(--space-4) var(--space-3);
+}
+
+.connect-form__username,
+.connect-form__password,
+.connect-form__auth,
+.connect-form__key,
+.connect-form > p {
+  grid-column: 1 / -1;
+}
+
+.connect-form > p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  line-height: var(--leading-secondary);
+}
+
+.connect-form > p[role="alert"] {
+  color: var(--danger);
+}
+
+.connect-form__auth {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.connect-form__auth legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  font-weight: 500;
+}
+
+.connect-form__auth label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  cursor: pointer;
+}
+
+.connect-form__auth input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.connect-form__submit {
+  grid-column: 1 / -1;
+  justify-self: start;
+  /* Wide enough for the longest in-progress label, so the button keeps its
+     size while it says what it is doing. */
+  min-width: 13rem;
+}
+
+.privacy-note {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  line-height: var(--leading-secondary);
+}
+
+.privacy-note strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Fields and buttons */
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  color: var(--text);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: var(--leading-body);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--surface);
+  font-size: var(--text-input);
+  font-weight: 400;
+  line-height: 1.5rem;
+  transition: border-color var(--duration-feedback) ease-out;
+}
+
+.field textarea {
+  min-height: 96px;
+  font-family: var(--mono);
+}
+
+.field input[type="number"] {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.field input[type="file"] {
+  padding: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-body);
+}
+
+.field input[type="file"]::file-selector-button {
+  min-height: 34px;
+  margin-right: var(--space-3);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: 4px;
+  color: var(--text);
+  background: var(--surface-subtle);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .field input:hover:not(:disabled),
+  .field select:hover:not(:disabled),
+  .field textarea:hover:not(:disabled) {
+    border-color: var(--text-muted);
+  }
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field input:disabled,
+.field select:disabled {
+  color: var(--text-muted);
+  background: var(--surface-subtle);
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--surface);
+  font-size: var(--text-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-feedback) ease-out,
+    border-color var(--duration-feedback) ease-out;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.64;
+}
+
+.button--primary {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.button--danger {
+  border-color: var(--danger);
+  color: var(--danger-text);
+  background: var(--danger);
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    background: var(--surface-subtle);
+  }
+
+  .button--primary:hover:not(:disabled) {
+    border-color: var(--accent-hover);
+    background: var(--accent-hover);
+  }
+
+  .button--danger:hover:not(:disabled) {
+    border-color: var(--danger-hover);
+    background: var(--danger-hover);
+  }
+}
+
+.strength {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.strength__bar {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.strength__segment {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.strength__segment--weak.strength__segment--on {
+  background: var(--strength-weak);
+}
+
+.strength__segment--fair.strength__segment--on {
+  background: var(--strength-fair);
+}
+
+.strength__segment--good.strength__segment--on {
+  background: var(--strength-good);
+}
+
+.strength__segment--strong.strength__segment--on {
+  background: var(--strength-strong);
+}
+
+.strength__reading {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  line-height: var(--leading-secondary);
+}
+
+/* Saved hosts */
+
+.saved-hosts__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.saved-hosts__header h2,
+.saved-hosts__menu button,
+.saved-hosts__add {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.saved-hosts__header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.saved-hosts__status {
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  font-weight: 500;
+}
+
+.saved-hosts__lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target);
+  padding: 0 10px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--surface);
+  font-size: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.saved-hosts__lock:disabled {
+  cursor: not-allowed;
+  opacity: 0.64;
+}
+
+.saved-hosts__lede,
+.saved-hosts__reset > p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.saved-hosts__empty-state {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+}
+
+.saved-hosts__empty-state span {
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  line-height: var(--leading-secondary);
+}
+
+.saved-hosts__error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.saved-hosts__form,
+.saved-hosts__reset,
+.saved-host-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.saved-hosts__form > .button,
+.saved-host-editor > .button {
+  align-self: stretch;
+}
+
+.saved-hosts__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-hosts__row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.saved-hosts__entry {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  color: inherit;
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.saved-hosts__menu-button {
+  display: grid;
+  min-width: var(--target);
+  min-height: var(--target);
+  place-items: center;
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  color: var(--text-muted);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.saved-hosts__menu-button[aria-expanded="true"] {
+  color: var(--text);
+  background: var(--surface-subtle);
+}
+
+@media (hover: hover) {
+  .saved-hosts__entry:hover:not(:disabled),
+  .saved-hosts__menu-button:hover,
+  .saved-hosts__lock:hover:not(:disabled) {
+    background: var(--surface-subtle);
+  }
+}
+
+.saved-hosts__entry:disabled {
+  cursor: not-allowed;
+  opacity: 0.64;
+}
+
+.saved-hosts__nickname {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-hosts__target {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-hosts__menu {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.saved-hosts__menu button {
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .saved-hosts__menu button:hover {
+    background: var(--surface-subtle);
+  }
+}
+
+.saved-hosts__link,
+.saved-hosts__add {
+  min-height: var(--target);
+  padding: 0 var(--space-1);
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  font-size: var(--text-body);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.saved-hosts__link {
+  align-self: flex-start;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.saved-hosts__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.saved-hosts__actions .saved-hosts__form {
+  flex: 1 0 100%;
+}
+
+.saved-host-editor__level {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.saved-host-editor__level legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 500;
+}
+
+.saved-host-editor__segments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-subtle);
+}
+
+.saved-host-editor__segment {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.saved-host-editor__segment input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.saved-host-editor__segment > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  padding: 6px var(--space-2);
+  border: 1px solid transparent;
+  /* Outer radius 8px less the 3px inset. */
+  border-radius: 5px;
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.saved-host-editor__segment input:checked + span {
+  border-color: var(--border-control);
+  color: var(--text);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.saved-host-editor__segment input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.saved-host-editor__segment input:focus-visible {
+  outline: 0;
+}
+
+.saved-host-editor__level-detail {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  line-height: var(--leading-secondary);
+}
+
+.saved-host-editor__actions,
+.saved-hosts__reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.saved-hosts__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  width: min(100%, 420px);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.saved-hosts__confirm p {
+  flex: 1 0 100%;
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+
+/* Errors */
+
+.connection-error {
+  position: absolute;
+  z-index: 3;
+  bottom: var(--space-5);
+  left: 50%;
+  width: min(calc(100% - 48px), 720px);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-panel);
+  color: var(--danger);
+  background: var(--danger-surface);
+  transform: translateX(-50%);
+}
+
+/* A failed connection is reported beside the action that failed. */
+.connect-form .connection-error,
+.file-panel .connection-error {
+  position: static;
+  grid-column: 1 / -1;
+  width: auto;
+  transform: none;
+}
+
+.connection-error p {
+  margin: 0;
+}
+
+.connection-error__causes {
+  margin: var(--space-2) 0 0;
+  padding-left: 18px;
+}
+
+.connection-error__causes li + li {
+  margin-top: var(--space-1);
+}
+
+.connection-error__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  align-items: center;
+}
+
+.connection-error .learn-more {
+  color: inherit;
+}
+
+.connection-error details summary,
+.connection-error__detail summary {
+  display: inline-flex;
+  min-height: var(--target);
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.connection-error__detail[open] {
+  flex-basis: 100%;
+}
+
+.connection-error code {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: var(--text-meta);
+}
+
+/* Dialogs */
+
+.dialog-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(var(--space-4), env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-right)) max(var(--space-4), env(safe-area-inset-bottom))
+    max(var(--space-4), env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--backdrop);
+}
+
+.host-key-dialog {
+  width: min(100%, 560px);
+  max-height: calc(
+    var(--app-height, 100dvh) - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  padding: var(--space-5) var(--space-5) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.host-key-dialog--danger {
+  border-color: var(--danger);
+}
+
+.host-key-dialog h2 {
+  margin-bottom: var(--space-3);
+}
+
+.host-key-dialog > p {
+  margin-bottom: var(--space-3);
+  line-height: 1.5;
+}
+
+.dialog-label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  font-weight: 600;
+}
+
+.dialog-label--danger {
+  color: var(--danger);
+}
+
+.fingerprint,
+.fingerprint-list {
+  margin: var(--space-4) 0;
+}
+
+.fingerprint {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+}
+
+.fingerprint span,
+.fingerprint-list dt {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-meta);
+  font-weight: 500;
+}
+
+.fingerprint code,
+.fingerprint-list code {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fingerprint-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fingerprint-list div {
+  padding: var(--space-3);
+  border-left: 3px solid var(--danger);
+  background: var(--danger-surface);
+}
+
+.fingerprint-list dd {
+  margin: 0;
+}
+
+/* Cancel and the trust decision stay in view while a long fingerprint or a
+   short phone screen scrolls the dialog. */
+.dialog-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin: var(--space-5) calc(var(--space-5) * -1) 0;
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  background: var(--surface);
+}
+
+.host-key-dialog > .button {
+  width: 100%;
+  margin-bottom: var(--space-5);
+}
+
+/* Overlay panels opened from the toolbar */
+
+.about,
+.clipboard-menu {
+  position: relative;
+}
+
+.about__panel,
+.clipboard-menu__panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  display: grid;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.about__panel {
+  width: min(310px, calc(100vw - 24px));
+  gap: var(--space-3);
+}
+
+.clipboard-menu__panel {
+  width: min(300px, calc(100vw - 24px));
+  gap: 10px;
+}
+
+.about__lede,
+.about__star,
+.clipboard-menu__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.about__meta {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.about__meta dt {
+  color: var(--text-muted);
+  font-size: var(--text-meta);
+}
+
+.about__meta dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* The list gap belongs inside a term and its value, so a following term needs
+   its own space to keep the pairs apart. */
+.about__meta dd + dt {
+  margin-top: var(--space-2);
+}
+
+.about__link,
+.clipboard-menu__action {
+  display: flex;
+  min-height: var(--target);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--surface);
+  font-size: var(--text-body);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .about__link:hover,
+  .clipboard-menu__action:hover:not(:disabled) {
+    background: var(--surface-subtle);
+  }
+}
+
+.clipboard-menu__action:disabled {
+  border-color: var(--border);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.clipboard-menu__field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-secondary);
+  font-weight: 500;
+}
+
+.clipboard-menu__field textarea {
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: var(--text-input);
+  font-weight: 400;
+  resize: none;
+}
+
+.clipboard-menu__row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.clipboard-menu__row .clipboard-menu__action {
+  white-space: normal;
+  flex: 1;
+}
+
+.clipboard-menu__feedback {
+  min-height: 1.1em;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.settings-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px max(var(--space-4), env(safe-area-inset-right)) 24px
+    max(var(--space-4), env(safe-area-inset-left));
+  background: var(--backdrop);
+  animation: settings-fade 160ms ease-out;
+}
+
+@keyframes settings-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-backdrop {
+    animation: none;
+  }
+}
+
+.settings-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 560px);
+  max-height: calc(var(--app-height, 100dvh) - 48px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.settings-dialog__header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.settings-dialog__body {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
+.settings-dialog__body h3,
+.settings-dialog__status {
+  margin: 0;
+}
+
+.settings-dialog__body select {
+  min-height: var(--target);
+  font-size: 16px;
+}
+
+.settings-dialog__preview {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  white-space: pre-wrap;
+}
+
+.settings-dialog__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.settings-dialog__hint p {
+  margin: 0 0 var(--space-2);
+}
+
+.settings-dialog__help {
+  width: fit-content;
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.key-editor__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key-editor__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target);
+}
+
+.key-editor__label {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.key-editor__face {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.key-editor__name,
+.key-editor__fixed {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.key-editor__fixed {
+  margin: 0;
+}
+
+.key-editor__divider {
+  margin: var(--space-2) 0;
+  padding: var(--space-1) 0;
+  border-top: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.key-editor__button {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  width: var(--target);
+  min-height: var(--target);
+  padding: 0;
+}
+
+.key-editor__button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.settings-dialog__status {
+  min-height: 1.4em;
+  color: var(--text-muted);
+}
+
+.help-backdrop {
+  position: fixed;
+  /* Above the host-key prompt, which Help can be opened from. */
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding: calc(var(--space-2) + env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-right)) var(--space-2)
+    max(var(--space-4), env(safe-area-inset-left));
+  background: var(--backdrop);
+}
+
+/* Sized from the visual viewport so the search field and the text under it
+   stay above a phone's on-screen keyboard. Title, search, and topics hold
+   still; only the article region scrolls. */
+.help__panel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 640px);
+  max-height: calc(var(--app-height, 100dvh) - 16px - env(safe-area-inset-top));
+  margin-top: var(--app-viewport-offset, 0px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.help__header {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.help__search,
+.help__nav {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.help__topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help__topics button {
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: var(--surface);
+  font-size: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .help__topics button:hover {
+    border-color: var(--border-control);
+    background: var(--surface-subtle);
+  }
+}
+
+.help__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 var(--space-4) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  line-height: 1.5;
+}
+
+.help__results {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+}
+
+.help__results:empty {
+  display: none;
+}
+
+.help__body section {
+  max-width: 68ch;
+  padding-top: var(--space-5);
+  scroll-margin-top: var(--space-2);
+}
+
+.help__body h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.help__body p {
+  margin: 0 0 var(--space-2);
+}
+
+/* Inline text action that opens Help at a topic. */
+.learn-more {
+  display: inline-flex;
+  min-height: var(--target);
+  align-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Inside running text the link keeps a 44px hit area through an overhanging
+   pseudo-element, which does not open up the line it sits on. A button is laid
+   out as an inline block, so its own padding would. */
+p > .learn-more {
+  position: relative;
+  display: inline;
+  min-height: 0;
+  line-height: inherit;
+}
+
+p > .learn-more::after {
+  position: absolute;
+  inset: -12px 0;
+  content: "";
+}
+
+@media (hover: hover) {
+  .learn-more:hover {
+    color: var(--accent-hover);
+  }
+}
+
+/* Tablet and phone */
+
+@media (max-width: 1023px) {
+  .connect-panel {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 640px;
+  }
+
+  .connect-panel__main,
+  .saved-hosts {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 719px) {
+  .app-shell--session .app-toolbar {
+    gap: var(--space-2);
+    min-height: calc(44px + env(safe-area-inset-top));
+    max-height: calc(60px + env(safe-area-inset-top));
+    padding-inline: max(var(--space-3), env(safe-area-inset-left))
+      max(var(--space-3), env(safe-area-inset-right));
+  }
+
+  .app-shell--session .toolbar-brand {
+    display: none;
+  }
+
+  /* Three classes, so the 12px identity inset below (and the 0 padding of the
+     combined toolbar) cannot win: the toolbar already insets the text. */
+  .app-shell--session .app-toolbar .session-identity--switcher {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    column-gap: var(--space-2);
+    row-gap: var(--space-1);
+    min-height: var(--target);
+    padding: 6px 0;
+    border: 0;
+    color: var(--text-muted);
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .session-identity--switcher .connection-status,
+  .session-identity--switcher .active-target {
+    grid-column: 1;
+  }
+
+  .session-identity--switcher .active-target {
+    line-height: 1.2;
+    max-height: 2.4em;
+  }
+
+  .session-identity--switcher > svg {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+
+  .session-identity--switcher[aria-expanded="true"] > svg {
+    color: var(--text);
+  }
+
+  .terminal-tabs--switcher {
+    position: absolute;
+    z-index: 5;
+    top: calc(60px + env(safe-area-inset-top));
+    left: max(var(--space-2), env(safe-area-inset-left));
+    right: max(var(--space-2), env(safe-area-inset-right));
+    display: flex;
+    flex-direction: column;
+    max-height: calc(var(--app-height, 100dvh) - 60px - env(safe-area-inset-top) - var(--target));
+    padding: var(--space-1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .terminal-tabs--switcher .terminal-tabs__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--target);
+    padding-left: var(--space-2);
+    font-weight: 600;
+  }
+
+  .terminal-tabs--switcher .terminal-tabs__item {
+    flex: none;
+    min-width: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .terminal-tabs--switcher [role="tab"] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    max-width: none;
+    min-width: 0;
+    padding: var(--space-2);
+    row-gap: 2px;
+    line-height: var(--leading-body);
+    white-space: normal;
+  }
+
+  .terminal-tabs--switcher [role="tab"]:not([aria-selected="true"]) {
+    font-weight: 500;
+  }
+
+  .terminal-tabs--switcher .terminal-tabs__host {
+    max-width: 100%;
+  }
+
+  .terminal-tabs--switcher .terminal-tabs__target,
+  .terminal-tabs--switcher .terminal-tabs__phone-state {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: var(--text-muted);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+  }
+
+  /* The target looks the same here as in the header. */
+  .terminal-tabs--switcher .terminal-tabs__target {
+    font-family: var(--mono);
+    font-size: var(--text-secondary);
+    font-weight: 400;
+    line-height: var(--leading-secondary);
+  }
+
+  .terminal-tabs--switcher .terminal-tabs__new {
+    gap: var(--space-2);
+    min-height: var(--target);
+    padding-inline: var(--space-2);
+  }
+
+  .app-toolbar {
+    gap: var(--space-3);
+    min-height: calc(48px + env(safe-area-inset-top));
+  }
+
+  /* Below this width the toolbar competes with the session identity, which
+     matters more. The label stays in the DOM so the accessible name does not
+     change with the viewport. */
+  .toolbar-actions .toolbar-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Anchored to their own icon, these panels ran past the left edge of a
+     phone screen. Anchor them to the toolbar's right edge instead. */
+  .toolbar-actions .about,
+  .toolbar-actions .clipboard-menu {
+    position: static;
+  }
+
+  .toolbar-actions .about__panel,
+  .toolbar-actions .clipboard-menu__panel {
+    right: max(var(--space-3), env(safe-area-inset-right));
+  }
+
+  .toolbar-actions .toolbar-button,
+  .toolbar-actions summary {
+    justify-content: center;
+    min-width: var(--target);
+    padding: 0 var(--space-2);
+  }
+
+  /* Stretch, not flex-start: a flex-start column child sizes to its text and
+     ran under the Actions button at 320px. The target wraps rather than
+     truncates so the full user@host:port stays readable. */
+  .app-shell--session .session-identity {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: var(--space-1);
+    padding-left: var(--space-3);
+  }
+
+  .active-target {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .connection-status {
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+  }
+
+  .terminal-tabs {
+    min-height: var(--target);
+  }
+
+  .terminal-frame__viewport {
+    padding: 6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom))
+      max(6px, env(safe-area-inset-left));
+  }
+
+  .app-shell--connect .workspace {
+    padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right))
+      calc(var(--space-5) + env(safe-area-inset-bottom))
+      max(var(--space-4), env(safe-area-inset-left));
+  }
+
+  .connect-panel {
+    gap: var(--space-4);
+  }
+
+  .connect-panel__main,
+  .saved-hosts {
+    padding: var(--space-4);
+  }
+
+  .connect-panel__main {
+    gap: var(--space-4);
+  }
+
+  .connect-form {
+    grid-template-columns: minmax(0, 1fr) 88px;
+  }
+
+  .connect-form__submit {
+    justify-self: stretch;
+  }
+
+  /* A phone sheet: topics stay on one line that scrolls sideways, and the fade
+     at the right edge says there are more of them. */
+  .help__panel {
+    height: calc(var(--app-height, 100dvh) - 16px - env(safe-area-inset-top));
+  }
+
+  .help__topics {
+    flex-wrap: nowrap;
+    margin: 0 calc(var(--space-4) * -1);
+    padding: 0 var(--space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+
+  .help__topics::-webkit-scrollbar {
+    display: none;
+  }
+
+  .help__topics li {
+    flex: none;
+  }
+
+  .help__topics li:last-child {
+    padding-right: var(--space-6);
+  }
+
+  .dialog-actions {
+    display: grid;
+    justify-content: stretch;
+  }
+
+  .dialog-actions .button {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .host-key-dialog {
+    padding: var(--space-4) var(--space-4) 0;
+  }
+
+  .dialog-actions {
+    margin: var(--space-4) calc(var(--space-4) * -1) 0;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .host-key-dialog > .button {
+    margin-bottom: var(--space-4);
+  }
+}
+
+@media (max-width: 359px) {
+  .connect-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Notifications sit below the toolbar without covering its controls. */
+.toast-stack {
+  position: fixed;
+  right: max(var(--space-4), env(safe-area-inset-right));
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100dvh - 72px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  pointer-events: none;
+}
+
+.toast-region {
+  display: contents;
+}
+
+.toast {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) var(--target);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-panel);
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+  pointer-events: auto;
+  animation: toast-enter 160ms ease-out;
+}
+
+.toast > svg {
+  color: var(--accent);
+}
+
+.toast--error > svg {
+  color: var(--danger);
+}
+
+.toast button {
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.toast button:hover {
+  background: var(--surface-subtle);
+}
+
+.toast--leaving {
+  animation: toast-leave 160ms ease-in forwards;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 719px) {
+  .settings-backdrop {
+    padding: 0;
+  }
+
+  .settings-dialog__header {
+    padding: var(--space-3) max(var(--space-4), env(safe-area-inset-right)) var(--space-3)
+      max(var(--space-4), env(safe-area-inset-left));
+  }
+
+  .settings-dialog__body h3 {
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: var(--leading-body);
+  }
+
+  .settings-dialog__body h3:not(:first-child) {
+    margin-top: var(--space-3);
+  }
+
+  .settings-dialog {
+    width: 100%;
+    height: var(--app-height, 100dvh);
+    max-height: none;
+    margin-top: var(--app-viewport-offset, 0px);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .toast-stack {
+    right: max(var(--space-4), env(safe-area-inset-right));
+    left: max(var(--space-4), env(safe-area-inset-left));
+    width: auto;
+  }
+}
+
+/* Takes the key bar's slot when the active touch tab has lost its session. */
+.recovery-row {
+  flex: none;
+  padding: var(--space-3) max(var(--space-3), env(safe-area-inset-right))
+    max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.recovery-row p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 22px;
+}
+
+.recovery-row .recovery-row__hint {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+  line-height: 18px;
+}
+
+/* wrap-reverse puts Reconnect on top when the two buttons must stack. */
+.recovery-row__actions {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.file-panel__transfer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.file-panel__transfer p {
+  margin: 0;
+}
+
+.file-panel__transfer .file-panel__transfer-hint {
+  flex-basis: 100%;
+  color: var(--text-muted);
+  font-size: var(--text-secondary);
+}
+
+/* X-05 to X-07: the primary action sits at the right, nearest the thumb. */
+.file-panel__transfer-actions {
+  display: flex;
+  flex-basis: 100%;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* viewportHeight.ts sets data-keyboard while the software keyboard covers the
+   screen's bottom. The keyboard then sits where the home indicator was, so the
+   safe-area inset would only leave a dead band above it. */
+:root[data-keyboard="open"] .key-bar,
+:root[data-keyboard="open"] .recovery-row {
+  padding-bottom: 6px;
+}
