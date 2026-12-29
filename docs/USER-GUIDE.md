@@ -142,11 +142,57 @@ their line breaks. The cursor follows the last character, or starts a new
 line if the pasted text ends in a newline. Review commands before pressing
 Enter.
 
-See the [phone clipboard menu](../README.md#clipboard) for the available actions. If the
+See the [phone clipboard menu](#clipboard) for the available actions. If the
 browser blocks clipboard access, use the text field and the device's Copy or
 Paste action. Browsers restrict the Clipboard API on LAN HTTP. Use trusted
-HTTPS for LAN access; [README setup](../README.md#access-from-a-local-network)
+HTTPS for LAN access; [LAN setup](DEPLOYMENT.md#access-from-a-local-network)
 explains why.
+
+## Phones and tablets
+
+The terminal runs edge to edge, follows the on-screen keyboard, and reports its
+size to the remote PTY. Below 1024px wide, Files, Disconnect, Clipboard,
+Settings, Help, and About sit under one **Actions** button. Gestures are
+described in the [user guide](#touch-and-clipboard).
+
+**Home Screen app.** "Add to Home Screen" on iPhone or iPad gives a full-screen
+window. Its storage is separate from Safari's, so set up saved hosts and known
+hosts in one or the other.
+
+### Key bar
+
+Touch devices get a key bar above the on-screen keyboard. Keyboard (show or
+hide the on-screen keyboard) is always first; the rest slide sideways, with an
+edge fade where more keys continue. **Settings**, **Edit key bar** reorders,
+adds, removes, or resets keys.
+
+| Keys | Notes |
+| ---- | ----- |
+| `ctrl`, `alt` | Sticky: one tap for the next key, two to lock, three to release. `ctrl` then `r` is reverse search. |
+| `esc`, `tab`, `⇧tab`, `⏎`, `bksp` | Escape, Tab, Shift Tab, Enter, Backspace. |
+| `↑`, `↓`, `←`, `→`, `home`, `end` | Sent in the terminal's current encoding, so they work in `vim` and `less`. |
+| `^C`, `^D`, `^Z` | Interrupt, end of input, suspend. |
+| `\|`, `/`, `~`, `-` | Punctuation hidden behind Shift on a phone keyboard. |
+| `A-`, `A+` | Text smaller and larger, 8 to 32 px. |
+
+### Clipboard
+
+Select terminal text with a double-tap or long press and use the device's Copy
+action. Tap the prompt to Paste. The **Clipboard** menu (in the toolbar, or
+under **Actions** on small screens) copies and pastes without a hardware
+keyboard. On iPhone and iPad, select text before opening it.
+
+<img src="../screenshot-clipboard.png" width="320" alt="Phone Actions menu with Clipboard open, Copy selection enabled, the Paste here field, and both paste buttons">
+
+| Control | Action |
+| --- | --- |
+| Copy selection | Copies the selected text. If the browser blocks it, select the text shown and use your device's Copy. |
+| Paste here | Use your device's Paste in this field to send clipboard text immediately. |
+| Paste from clipboard | Reads and sends the system clipboard. If blocked, use **Paste here**. |
+| Paste text | Sends text typed into the field. |
+
+Single-line pastes at a prompt go in like typing. Multiline pastes use the
+terminal's bracketed paste mode. Review commands before pressing Enter.
 
 ## Connection problems and privacy
 
